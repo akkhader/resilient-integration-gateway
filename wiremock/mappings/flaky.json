@@ -1,0 +1,19 @@
+{
+  "name": "flaky-first-failure",
+  "scenarioName": "flaky-partner",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "second-failure",
+  "request": {
+    "method": "POST",
+    "urlPath": "/flaky/v1/shipments"
+  },
+  "response": {
+    "status": 503,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "error": "temporary failure"
+    }
+  }
+}

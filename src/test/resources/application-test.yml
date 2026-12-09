@@ -1,0 +1,21 @@
+# Tests point downstream.base-url at the WireMock server through @DynamicPropertySource.
+# Timeouts are generous because the CI machine may be slow to serve the very first request;
+# the policy shapes (three attempts, five-call circuit window) match production.
+downstream:
+  connect-timeout: 2s
+  read-timeout: 5s
+
+resilience4j:
+  retry:
+    instances:
+      downstream:
+        wait-duration: 20ms
+        exponential-max-wait-duration: 100ms
+  timelimiter:
+    instances:
+      downstream:
+        timeout-duration: 6s
+  circuitbreaker:
+    instances:
+      downstream:
+        wait-duration-in-open-state: 60s

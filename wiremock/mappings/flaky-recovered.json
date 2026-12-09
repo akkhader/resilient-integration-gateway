@@ -1,0 +1,19 @@
+{
+  "name": "flaky-recovered",
+  "scenarioName": "flaky-partner",
+  "requiredScenarioState": "recovered",
+  "request": {
+    "method": "POST",
+    "urlPath": "/flaky/v1/shipments"
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "reference": "PARTNER-ACK-FLAKY-1",
+      "status": "ACCEPTED"
+    }
+  }
+}

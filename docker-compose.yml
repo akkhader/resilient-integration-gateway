@@ -1,0 +1,9 @@
+services:
+  downstream:
+    image: wiremock/wiremock:3.9.2
+    container_name: resilient-gateway-downstream
+    ports:
+      - "9091:8080"
+    volumes:
+      - ./wiremock:/home/wiremock
+    command: ["--port", "8080", "--verbose"]

@@ -1,0 +1,96 @@
+spring:
+  application:
+    name: resilient-integration-gateway
+  datasource:
+    url: jdbc:h2:mem:gateway;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+  jackson:
+    default-property-inclusion: non_null
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+downstream:
+  base-url: ${DOWNSTREAM_BASE_URL:http://localhost:9091}
+  submission-path: ${DOWNSTREAM_SUBMISSION_PATH:/v1/shipments}
+  connect-timeout: 1s
+  read-timeout: 1s
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      downstream:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        automatic-transition-from-open-to-half-open-enabled: true
+        register-health-indicator: true
+        ignore-exceptions:
+          - com.khaderbasha.gateway.downstream.DownstreamRejectedException
+          - io.github.resilience4j.bulkhead.BulkheadFullException
+  retry:
+    instances:
+      downstream:
+        max-attempts: 3
+        wait-duration: 200ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        exponential-max-wait-duration: 1s
+        enable-randomized-wait: true
+        randomized-wait-factor: 0.5
+        retry-exceptions:
+          - com.khaderbasha.gateway.downstream.DownstreamUnavailableException
+          - java.util.concurrent.TimeoutException
+        ignore-exceptions:
+          - com.khaderbasha.gateway.downstream.DownstreamRejectedException
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+          - io.github.resilience4j.bulkhead.BulkheadFullException
+  timelimiter:
+    instances:
+      downstream:
+        timeout-duration: 1500ms
+        cancel-running-future: true
+  bulkhead:
+    instances:
+      downstream:
+        max-concurrent-calls: 10
+        max-wait-duration: 0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+info:
+  app:
+    name: resilient-integration-gateway
+    description: Synchronous gateway for an unreliable partner API
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{correlationId:-no-correlation}] %logger{36} - %msg%n"
+  level:
+    com.khaderbasha.gateway: INFO

@@ -1,0 +1,16 @@
+{
+  "name": "error",
+  "request": {
+    "method": "POST",
+    "urlPath": "/error/v1/shipments"
+  },
+  "response": {
+    "status": 503,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "error": "partner unavailable"
+    }
+  }
+}

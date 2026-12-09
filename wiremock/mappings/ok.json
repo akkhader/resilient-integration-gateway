@@ -1,0 +1,17 @@
+{
+  "name": "ok",
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/shipments"
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "reference": "PARTNER-ACK-OK-1",
+      "status": "ACCEPTED"
+    }
+  }
+}
